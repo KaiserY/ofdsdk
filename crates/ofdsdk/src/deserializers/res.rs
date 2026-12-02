@@ -2819,7 +2819,10 @@ impl crate::schemas::res::Res {
         }
       }
     }
-    let base_loc = base_loc.ok_or_else(|| crate::common::missing_field("Res", "base_loc"))?;
+    let base_loc = match base_loc {
+      Some(value) => value,
+      None => "".to_string(),
+    };
     Ok(Self {
       base_loc,
       xml_children,
@@ -2961,7 +2964,10 @@ impl crate::schemas::res::Res {
         }
       }
     }
-    let base_loc = base_loc.ok_or_else(|| crate::common::missing_field("Res", "base_loc"))?;
+    let base_loc = match base_loc {
+      Some(value) => value,
+      None => "".to_string(),
+    };
     Ok(Self {
       base_loc,
       xml_children,

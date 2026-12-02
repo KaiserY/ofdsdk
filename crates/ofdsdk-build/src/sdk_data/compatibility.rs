@@ -32,9 +32,14 @@ fn validate_compatibility(compatibility: &CompatibilityConfig) -> anyhow::Result
     }
 
     match &rule.action {
-      CompatibilityAction::OptionalAttribute {} | CompatibilityAction::OptionalChild {} => {
+      CompatibilityAction::DefaultAttribute { .. }
+      | CompatibilityAction::DefaultChild { .. }
+      | CompatibilityAction::OptionalAttribute {}
+      | CompatibilityAction::OptionalChild {} => {
         if rule.field.as_deref().unwrap_or_default().is_empty() {
           let action = match rule.action {
+            CompatibilityAction::DefaultAttribute { .. } => "DefaultAttribute",
+            CompatibilityAction::DefaultChild { .. } => "DefaultChild",
             CompatibilityAction::OptionalAttribute {} => "OptionalAttribute",
             CompatibilityAction::OptionalChild {} => "OptionalChild",
             _ => unreachable!(),
@@ -99,6 +104,36 @@ pub fn find_missing_attribute_rule<'a>(
   })
 }
 
+pub fn find_default_attribute_rule<'a>(
+  compatibility_rules: &'a [CompatibilityRule],
+  schema: &str,
+  type_name: &str,
+  field_name: &str,
+  field_ident: &str,
+) -> Option<&'a CompatibilityRule> {
+  compatibility_rules.iter().find(|rule| {
+    rule.schema == schema
+      && rule.type_name == type_name
+      && matches!(rule.field.as_deref(), Some(field) if field == field_name || field == field_ident)
+      && matches!(rule.action, CompatibilityAction::DefaultAttribute { .. })
+  })
+}
+
+pub fn find_default_child_rule<'a>(
+  compatibility_rules: &'a [CompatibilityRule],
+  schema: &str,
+  type_name: &str,
+  field_name: &str,
+  field_ident: &str,
+) -> Option<&'a CompatibilityRule> {
+  compatibility_rules.iter().find(|rule| {
+    rule.schema == schema
+      && rule.type_name == type_name
+      && matches!(rule.field.as_deref(), Some(field) if field == field_name || field == field_ident)
+      && matches!(rule.action, CompatibilityAction::DefaultChild { .. })
+  })
+}
+
 pub fn enum_value_alias_rules<'a>(
   compatibility_rules: &'a [CompatibilityRule],
   schema: &str,
@@ -120,6 +155,7 @@ pub fn apply_compatibility(
 ) -> anyhow::Result<()> {
   for rule in &compatibility.rules {
     match rule.action {
+      CompatibilityAction::DefaultAttribute { .. } | CompatibilityAction::DefaultChild { .. } => {}
       CompatibilityAction::OptionalAttribute {} => {
         apply_optional_attribute_rule(sdk_data_schemas, rule)?
       }

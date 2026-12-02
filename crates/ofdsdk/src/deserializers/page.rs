@@ -2151,7 +2151,15 @@ impl crate::schemas::page::TextObject {
       boundary.ok_or_else(|| crate::common::missing_field("TextObject", "boundary"))?;
     let font = font.ok_or_else(|| crate::common::missing_field("TextObject", "font"))?;
     let size = size.ok_or_else(|| crate::common::missing_field("TextObject", "size"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("TextObject", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("TextObject", "id", value.clone()))?
+      }
+    };
     Ok(Self {
       boundary,
       name,
@@ -2507,7 +2515,15 @@ impl crate::schemas::page::TextObject {
       boundary.ok_or_else(|| crate::common::missing_field("TextObject", "boundary"))?;
     let font = font.ok_or_else(|| crate::common::missing_field("TextObject", "font"))?;
     let size = size.ok_or_else(|| crate::common::missing_field("TextObject", "size"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("TextObject", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("TextObject", "id", value.clone()))?
+      }
+    };
     Ok(Self {
       boundary,
       name,
@@ -2823,9 +2839,19 @@ impl crate::schemas::page::PathObject {
         }
       }
     }
-    let boundary =
-      boundary.ok_or_else(|| crate::common::missing_field("PathObject", "boundary"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("PathObject", "id"))?;
+    let boundary = match boundary {
+      Some(value) => value,
+      None => "".to_string(),
+    };
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("PathObject", "id", value.clone()))?
+      }
+    };
     let abbreviated_data = abbreviated_data
       .ok_or_else(|| crate::common::missing_field("PathObject", "abbreviated_data"))?;
     Ok(Self {
@@ -3113,9 +3139,19 @@ impl crate::schemas::page::PathObject {
         }
       }
     }
-    let boundary =
-      boundary.ok_or_else(|| crate::common::missing_field("PathObject", "boundary"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("PathObject", "id"))?;
+    let boundary = match boundary {
+      Some(value) => value,
+      None => "".to_string(),
+    };
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("PathObject", "id", value.clone()))?
+      }
+    };
     let abbreviated_data = abbreviated_data
       .ok_or_else(|| crate::common::missing_field("PathObject", "abbreviated_data"))?;
     Ok(Self {

@@ -706,8 +706,15 @@ impl crate::schemas::document::CommonData {
         }
       }
     }
-    let max_unit_id =
-      max_unit_id.ok_or_else(|| crate::common::missing_field("CommonData", "max_unit_id"))?;
+    let max_unit_id = match max_unit_id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value.parse::<u32>().map_err(|_| {
+          crate::common::invalid_field_value("CommonData", "max_unit_id", value.clone())
+        })?
+      }
+    };
     let page_area =
       page_area.ok_or_else(|| crate::common::missing_field("CommonData", "page_area"))?;
     Ok(Self {
@@ -946,8 +953,15 @@ impl crate::schemas::document::CommonData {
         }
       }
     }
-    let max_unit_id =
-      max_unit_id.ok_or_else(|| crate::common::missing_field("CommonData", "max_unit_id"))?;
+    let max_unit_id = match max_unit_id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value.parse::<u32>().map_err(|_| {
+          crate::common::invalid_field_value("CommonData", "max_unit_id", value.clone())
+        })?
+      }
+    };
     let page_area =
       page_area.ok_or_else(|| crate::common::missing_field("CommonData", "page_area"))?;
     Ok(Self {

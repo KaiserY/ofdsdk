@@ -179,13 +179,26 @@ pub(crate) fn push_xml_general_ref(
   field: &'static str,
 ) -> Result<(), SdkError> {
   let entity = text.xml10_content()?;
-  let entity = quick_xml::escape::resolve_predefined_entity(entity.as_ref())
-    .ok_or_else(|| invalid_field_value(ty, field, entity.to_string()))?;
+  let entity = match quick_xml::escape::resolve_predefined_entity(entity.as_ref()) {
+    Some(entity) => entity.to_owned(),
+    None => {
+      let raw = entity.as_ref();
+      let code = raw
+        .strip_prefix("#x")
+        .or_else(|| raw.strip_prefix("#X"))
+        .and_then(|hex| u32::from_str_radix(hex, 16).ok())
+        .or_else(|| raw.strip_prefix('#').and_then(|dec| dec.parse().ok()));
+      match code.and_then(char::from_u32) {
+        Some(ch) => ch.to_string(),
+        None => return Err(invalid_field_value(ty, field, raw.to_string())),
+      }
+    }
+  };
 
   if let Some(value) = value {
-    value.push_str(entity);
+    value.push_str(&entity);
   } else {
-    *value = Some(entity.to_owned());
+    *value = Some(entity);
   }
 
   Ok(())

@@ -265,6 +265,14 @@ pub enum CompatibilityAction {
     input: String,
     canonical: String,
   },
+  DefaultAttribute {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    default_value: Option<String>,
+  },
+  DefaultChild {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    default_value: Option<String>,
+  },
   OptionalAttribute {},
   OptionalChild {},
   TreatAsString {

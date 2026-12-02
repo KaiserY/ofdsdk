@@ -337,7 +337,10 @@ impl crate::schemas::attachments::CtAttachment {
         }
       }
     }
-    let id = id.ok_or_else(|| crate::common::missing_field("CtAttachment", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => "0".to_string(),
+    };
     let name = name.ok_or_else(|| crate::common::missing_field("CtAttachment", "name"))?;
     let file_loc =
       file_loc.ok_or_else(|| crate::common::missing_field("CtAttachment", "file_loc"))?;
@@ -483,7 +486,10 @@ impl crate::schemas::attachments::CtAttachment {
         }
       }
     }
-    let id = id.ok_or_else(|| crate::common::missing_field("CtAttachment", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => "0".to_string(),
+    };
     let name = name.ok_or_else(|| crate::common::missing_field("CtAttachment", "name"))?;
     let file_loc =
       file_loc.ok_or_else(|| crate::common::missing_field("CtAttachment", "file_loc"))?;
