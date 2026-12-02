@@ -172,3 +172,10 @@ fn document_vpreferences_round_trip() {
     other => panic!("unexpected reparsed vpreferences child: {other:?}"),
   }
 }
+
+#[test]
+fn common_data_max_unit_id_defaults_when_missing() {
+  let xml = r#"<ofd:Document xmlns:ofd="http://www.ofdspec.org/2016"><ofd:CommonData><ofd:PageArea><ofd:PhysicalBox>0 0 210 140</ofd:PhysicalBox></ofd:PageArea></ofd:CommonData><ofd:Pages/></ofd:Document>"#;
+  let doc = xml.parse::<ofdsdk::schemas::document::Document>().unwrap();
+  assert_eq!(doc.common_data.max_unit_id, 0);
+}
