@@ -32,7 +32,7 @@ const SIGNATURE_DEFAULT_CHECK_METHOD_XML: &str = r#"<ofd:Signature xmlns:ofd="ht
 fn signature_round_trip() {
   let signature: Signature = SIGNATURE_XML.parse().unwrap();
 
-  assert_eq!(signature.signed_info.provider.provider_name, "ofdrw");
+  assert_eq!(signature.signed_info.provider.provider_name.as_deref(), Some("ofdrw"));
   assert_eq!(
     signature.signed_info.provider.version.as_deref(),
     Some("1.0.0")

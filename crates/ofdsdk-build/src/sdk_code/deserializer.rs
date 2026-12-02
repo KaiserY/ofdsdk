@@ -810,11 +810,15 @@ fn gen_xml_value_event_match_arm(
 ) -> anyhow::Result<Arm> {
   Ok(parse2(quote! {
     event @ quick_xml::events::Event::Text(_)
+    | event @ quick_xml::events::Event::CData(_)
     | event @ quick_xml::events::Event::GeneralRef(_) => {
       #child_seen_ident = true;
       match event {
         quick_xml::events::Event::Text(t) => {
           crate::common::push_xml_text(&mut #child_raw_ident, t)?;
+        }
+        quick_xml::events::Event::CData(t) => {
+          crate::common::push_xml_cdata(&mut #child_raw_ident, t)?;
         }
         quick_xml::events::Event::GeneralRef(r) => {
           crate::common::push_xml_general_ref(
@@ -1020,6 +1024,12 @@ fn gen_simple_child_value_block(
                 first_text = Some(text);
               }
             }
+            quick_xml::events::Event::CData(text) => {
+              if let Some(first) = first_text.take() {
+                crate::common::push_xml_text(&mut value, first)?;
+              }
+              crate::common::push_xml_cdata(&mut value, text)?;
+            }
             quick_xml::events::Event::GeneralRef(text) => {
               if let Some(first) = first_text.take() {
                 crate::common::push_xml_text(&mut value, first)?;
@@ -1080,6 +1090,9 @@ fn gen_simple_child_value_block(
         loop {
           match xml_reader.read_event()? {
             quick_xml::events::Event::Text(text) => crate::common::push_xml_text(&mut value, text)?,
+            quick_xml::events::Event::CData(text) => {
+              crate::common::push_xml_cdata(&mut value, text)?
+            }
             quick_xml::events::Event::GeneralRef(text) => {
               crate::common::push_xml_general_ref(&mut value, text, #struct_name, #field_name)?;
             }
@@ -1143,6 +1156,12 @@ fn gen_simple_child_value_block(
             } else {
               first_text = Some(text);
             }
+          }
+          quick_xml::events::Event::CData(text) => {
+            if let Some(first) = first_text.take() {
+              crate::common::push_xml_text(&mut value, first)?;
+            }
+            crate::common::push_xml_cdata(&mut value, text)?;
           }
           quick_xml::events::Event::GeneralRef(text) => {
             if let Some(first) = first_text.take() {

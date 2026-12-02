@@ -90,6 +90,9 @@ impl crate::schemas::custom_tags::CustomTag {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -125,6 +128,9 @@ impl crate::schemas::custom_tags::CustomTag {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(

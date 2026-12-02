@@ -20,7 +20,7 @@ pub enum SdkError {
   #[error("StdIoError")]
   StdIoError(#[from] std::io::Error),
   #[cfg(feature = "parts")]
-  #[error("ZipError")]
+  #[error("ZipError: {0}")]
   ZipError(#[from] zip::result::ZipError),
   #[error("CommonError")]
   CommonError(String),

@@ -24,7 +24,7 @@ pub struct CommonData {
   ///当前文档中所有对象使用标识的最大值，初始值为 0。MaxUnitID 主要用于文档编辑，在向文档中新增加一个对象时，需要分配一个新的标识，新标识取值宜为 MaxUnitID + 1，同时需要修改此 MaxUnitID 值。
   pub max_unit_id: crate::schemas::definitions::StId,
   ///指定该文档页面区域的默认大小和位置。
-  pub page_area: crate::schemas::definitions::CtPageArea,
+  pub page_area: Option<crate::schemas::definitions::CtPageArea>,
   ///公共资源序列，每个节点指向 OFD 包内的一个资源描述文档，资源部分的描述见 7.9，字型和颜色空间等宜在公共资源文件中描述。
   pub public_res: Vec<crate::schemas::definitions::StLoc>,
   ///文档资源序列，每个节点指向 OFD 包内的一个资源描述文档，资源部分的描述见 7.9，绘制参数、多媒体和矢量图像等宜在文档资源文件中描述。

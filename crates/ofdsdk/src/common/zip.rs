@@ -69,7 +69,17 @@ pub fn read_zip_data<R: std::io::Read + std::io::Seek>(
   use std::io::Read;
 
   let normalized_path = resolve_zip_file_path(path);
-  let mut zip_entry = archive.by_name(&normalized_path)?;
+  let entry_path = if archive.file_names().any(|name| name == normalized_path) {
+    normalized_path
+  } else {
+    let lower = normalized_path.to_ascii_lowercase();
+    archive
+      .file_names()
+      .find(|name| name.to_ascii_lowercase() == lower)
+      .map(str::to_string)
+      .ok_or(zip::result::ZipError::FileNotFound)?
+  };
+  let mut zip_entry = archive.by_name(&entry_path)?;
   let mut data = Vec::with_capacity(zip_entry.size() as usize);
   zip_entry.read_to_end(&mut data)?;
   Ok(data)
@@ -168,7 +178,11 @@ where
 {
   match child_paths.len() {
     0 => Ok(None),
-    1 => Ok(Some(Box::new(load(&child_paths[0], archive)?))),
+    1 => match load(&child_paths[0], archive) {
+      Ok(part) => Ok(Some(Box::new(part))),
+      Err(SdkError::ZipError(zip::result::ZipError::FileNotFound)) => Ok(None),
+      Err(err) => Err(err),
+    },
     _ => Err(SdkError::CommonError(
       "multiple child paths for optional part".to_string(),
     )),
@@ -200,7 +214,11 @@ where
     1 => {
       let child_path = child_paths.into_iter().next().unwrap();
       let child_context = child_contexts.into_iter().next().unwrap();
-      Ok(Some(Box::new(load(&child_path, child_context, archive)?)))
+      match load(&child_path, child_context, archive) {
+        Ok(part) => Ok(Some(Box::new(part))),
+        Err(SdkError::ZipError(zip::result::ZipError::FileNotFound)) => Ok(None),
+        Err(err) => Err(err),
+      }
     }
     _ => Err(SdkError::CommonError(
       "multiple child paths for optional part".to_string(),

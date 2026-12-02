@@ -454,6 +454,12 @@ impl crate::schemas::document::CommonData {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -532,6 +538,9 @@ impl crate::schemas::document::CommonData {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -567,6 +576,9 @@ impl crate::schemas::document::CommonData {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -639,6 +651,12 @@ impl crate::schemas::document::CommonData {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -715,8 +733,6 @@ impl crate::schemas::document::CommonData {
         })?
       }
     };
-    let page_area =
-      page_area.ok_or_else(|| crate::common::missing_field("CommonData", "page_area"))?;
     Ok(Self {
       max_unit_id,
       page_area,
@@ -962,8 +978,6 @@ impl crate::schemas::document::CommonData {
         })?
       }
     };
-    let page_area =
-      page_area.ok_or_else(|| crate::common::missing_field("CommonData", "page_area"))?;
     Ok(Self {
       max_unit_id,
       page_area,
@@ -1963,6 +1977,9 @@ impl crate::schemas::document::Document {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1998,6 +2015,9 @@ impl crate::schemas::document::Document {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -2035,6 +2055,9 @@ impl crate::schemas::document::Document {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -2070,6 +2093,9 @@ impl crate::schemas::document::Document {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -2832,6 +2858,12 @@ impl crate::schemas::document::CtPermission {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -2924,6 +2956,12 @@ impl crate::schemas::document::CtPermission {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -3018,6 +3056,12 @@ impl crate::schemas::document::CtPermission {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -3111,6 +3155,12 @@ impl crate::schemas::document::CtPermission {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -3203,6 +3253,12 @@ impl crate::schemas::document::CtPermission {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -3300,6 +3356,12 @@ impl crate::schemas::document::CtPermission {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -3873,6 +3935,12 @@ impl crate::schemas::document::CtVPreferences {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -3931,6 +3999,12 @@ impl crate::schemas::document::CtVPreferences {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -3991,6 +4065,12 @@ impl crate::schemas::document::CtVPreferences {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -4069,6 +4149,12 @@ impl crate::schemas::document::CtVPreferences {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -4167,6 +4253,12 @@ impl crate::schemas::document::CtVPreferences {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -4264,6 +4356,12 @@ impl crate::schemas::document::CtVPreferences {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -4342,6 +4440,12 @@ impl crate::schemas::document::CtVPreferences {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -4422,6 +4526,12 @@ impl crate::schemas::document::CtVPreferences {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {

@@ -1139,6 +1139,9 @@ impl crate::schemas::res::Font {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(&mut value, text, "Font", "font_file")?;
                       }
@@ -1607,6 +1610,9 @@ impl crate::schemas::res::MultiMedia {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -2087,6 +2093,12 @@ impl crate::schemas::res::CompositeGraphicUnit {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -2182,6 +2194,12 @@ impl crate::schemas::res::CompositeGraphicUnit {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
@@ -3045,6 +3063,9 @@ impl crate::schemas::res::Palette {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(&mut value, text, "Palette", "cv")?;
                       }
@@ -3841,6 +3862,9 @@ impl crate::schemas::res::CtFont {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -4142,6 +4166,9 @@ impl crate::schemas::res::CtMultiMedia {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -4422,6 +4449,12 @@ impl crate::schemas::res::CtVectorG {
                           first_text = Some(text);
                         }
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {
                           crate::common::push_xml_text(&mut value, first)?;
@@ -4513,6 +4546,12 @@ impl crate::schemas::res::CtVectorG {
                         } else {
                           first_text = Some(text);
                         }
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        if let Some(first) = first_text.take() {
+                          crate::common::push_xml_text(&mut value, first)?;
+                        }
+                        crate::common::push_xml_cdata(&mut value, text)?;
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         if let Some(first) = first_text.take() {

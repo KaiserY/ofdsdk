@@ -141,4 +141,5 @@ impl std::ops::DerefMut for DocInfo {
 pub enum OfdDocType {
   #[default]
   Ofd,
+  _OfdA,
 }

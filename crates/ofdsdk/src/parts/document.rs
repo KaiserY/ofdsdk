@@ -111,29 +111,37 @@ impl Document {
     for value in &value_0.public_res {
       public_res_paths.push(value.clone());
     }
-    let public_res = crate::common::load_zip_parts(
-      &current_dir,
-      public_res_paths,
-      archive,
-      |child_path, archive| {
+    let mut public_res = Vec::with_capacity(public_res_paths.len());
+    for child_path in public_res_paths {
+      let loaded = {
+        let child_path = child_path.as_str();
         let resolved_path = crate::common::resolve_zip_child_path(&current_dir, child_path);
         crate::parts::public_res::PublicRes::new_from_archive(&resolved_path, archive)
-      },
-    )?;
+      };
+      match loaded {
+        Ok(child) => public_res.push(child),
+        Err(crate::common::SdkError::ZipError(zip::result::ZipError::FileNotFound)) => {}
+        Err(err) => return Err(err),
+      }
+    }
     let mut document_res_paths: Vec<String> = vec![];
     let value_0 = &root_element.common_data;
     for value in &value_0.document_res {
       document_res_paths.push(value.clone());
     }
-    let document_res = crate::common::load_zip_parts(
-      &current_dir,
-      document_res_paths,
-      archive,
-      |child_path, archive| {
+    let mut document_res = Vec::with_capacity(document_res_paths.len());
+    for child_path in document_res_paths {
+      let loaded = {
+        let child_path = child_path.as_str();
         let resolved_path = crate::common::resolve_zip_child_path(&current_dir, child_path);
         crate::parts::document_res::DocumentRes::new_from_archive(&resolved_path, archive)
-      },
-    )?;
+      };
+      match loaded {
+        Ok(child) => document_res.push(child),
+        Err(crate::common::SdkError::ZipError(zip::result::ZipError::FileNotFound)) => {}
+        Err(err) => return Err(err),
+      }
+    }
     let mut signatures_paths: Vec<String> = vec![];
     if let Some(value) = &doc_body.signatures {
       signatures_paths.push(value.clone());

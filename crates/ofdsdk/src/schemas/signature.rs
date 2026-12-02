@@ -8,7 +8,7 @@
 #[derive(Clone, Debug, Default)]
 pub struct Provider {
   ///创建签名时所用的签章组件的提供者名称。
-  pub provider_name: String,
+  pub provider_name: Option<String>,
   ///创建签名时所用的签章组件的版本。
   pub version: Option<String>,
   ///创建签名时所用的签章组件的制造商。

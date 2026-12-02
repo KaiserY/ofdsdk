@@ -192,3 +192,16 @@ fn page_path_object_boundary_defaults_when_missing() {
     other => panic!("unexpected first child: {other:?}"),
   }
 }
+
+#[test]
+fn page_text_code_cdata_is_parsed_as_text() {
+  let xml = r#"<ofd:Page xmlns:ofd="http://www.ofdspec.org/2016"><ofd:Content><ofd:Layer><ofd:TextObject Boundary="0 0 10 10" Font="1" Size="3"><ofd:TextCode X="0" Y="3"><![CDATA[033002200211]]></ofd:TextCode></ofd:TextObject></ofd:Layer></ofd:Content></ofd:Page>"#;
+  let page = xml.parse::<ofdsdk::schemas::page::Page>().unwrap();
+  let layer = &page.content.as_ref().unwrap().layer[0];
+  match &layer.xml_children[0] {
+    ofdsdk::schemas::page::LayerContentChoice::TextObject(text) => {
+      assert_eq!(text.text_code[0].xml_value, "033002200211");
+    }
+    other => panic!("unexpected first child: {other:?}"),
+  }
+}

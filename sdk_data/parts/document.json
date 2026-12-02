@@ -96,7 +96,8 @@
         ],
         "IsVec": true
       },
-      "MaxOccursGreatThanOne": true
+      "MaxOccursGreatThanOne": true,
+      "MissingPolicy": "Skip"
     },
     {
       "ApiName": "DocumentRes",
@@ -109,7 +110,8 @@
         ],
         "IsVec": true
       },
-      "MaxOccursGreatThanOne": true
+      "MaxOccursGreatThanOne": true,
+      "MissingPolicy": "Skip"
     },
     {
       "ApiName": "Signatures",

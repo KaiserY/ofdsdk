@@ -9,6 +9,7 @@ impl std::str::FromStr for crate::schemas::ofd::OfdDocType {
   fn from_str(s: &str) -> Result<Self, Self::Err> {
     match s {
       "OFD" => Ok(Self::Ofd),
+      "OFD-A" => Ok(Self::_OfdA),
       _ => Err(crate::common::invalid_enum_value("OfdDocType", s)),
     }
   }
@@ -17,6 +18,7 @@ impl crate::schemas::ofd::OfdDocType {
   pub fn from_bytes(b: &[u8]) -> Result<Self, crate::common::SdkError> {
     match b {
       b"OFD" => Ok(Self::Ofd),
+      b"OFD-A" => Ok(Self::_OfdA),
       other => Err(crate::common::invalid_enum_value(
         "OfdDocType",
         String::from_utf8_lossy(other).into_owned(),
@@ -474,6 +476,9 @@ impl crate::schemas::ofd::DocBody {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value, text, "DocBody", "doc_root",
@@ -515,6 +520,9 @@ impl crate::schemas::ofd::DocBody {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -978,6 +986,9 @@ impl crate::schemas::ofd::Keywords {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value, text, "Keywords", "keyword",
@@ -1165,11 +1176,15 @@ impl crate::schemas::ofd::CustomData {
             e_opt = Some(e);
           }
           event @ quick_xml::events::Event::Text(_)
+          | event @ quick_xml::events::Event::CData(_)
           | event @ quick_xml::events::Event::GeneralRef(_) => {
             xml_value_seen = true;
             match event {
               quick_xml::events::Event::Text(t) => {
                 crate::common::push_xml_text(&mut xml_value_raw, t)?;
+              }
+              quick_xml::events::Event::CData(t) => {
+                crate::common::push_xml_cdata(&mut xml_value_raw, t)?;
               }
               quick_xml::events::Event::GeneralRef(r) => {
                 crate::common::push_xml_general_ref(
@@ -1260,11 +1275,15 @@ impl crate::schemas::ofd::CustomData {
             e_opt = Some(e.into_owned());
           }
           event @ quick_xml::events::Event::Text(_)
+          | event @ quick_xml::events::Event::CData(_)
           | event @ quick_xml::events::Event::GeneralRef(_) => {
             xml_value_seen = true;
             match event {
               quick_xml::events::Event::Text(t) => {
                 crate::common::push_xml_text(&mut xml_value_raw, t)?;
+              }
+              quick_xml::events::Event::CData(t) => {
+                crate::common::push_xml_cdata(&mut xml_value_raw, t)?;
               }
               quick_xml::events::Event::GeneralRef(r) => {
                 crate::common::push_xml_general_ref(
@@ -1561,6 +1580,9 @@ impl crate::schemas::ofd::CtDocInfo {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1596,6 +1618,9 @@ impl crate::schemas::ofd::CtDocInfo {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -1633,6 +1658,9 @@ impl crate::schemas::ofd::CtDocInfo {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1668,6 +1696,9 @@ impl crate::schemas::ofd::CtDocInfo {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -1705,6 +1736,9 @@ impl crate::schemas::ofd::CtDocInfo {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1740,6 +1774,9 @@ impl crate::schemas::ofd::CtDocInfo {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -1777,6 +1814,9 @@ impl crate::schemas::ofd::CtDocInfo {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1813,6 +1853,9 @@ impl crate::schemas::ofd::CtDocInfo {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1848,6 +1891,9 @@ impl crate::schemas::ofd::CtDocInfo {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -1894,6 +1940,9 @@ impl crate::schemas::ofd::CtDocInfo {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1929,6 +1978,9 @@ impl crate::schemas::ofd::CtDocInfo {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(

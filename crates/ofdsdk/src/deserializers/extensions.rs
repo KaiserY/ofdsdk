@@ -241,11 +241,15 @@ impl crate::schemas::extensions::Property {
             e_opt = Some(e);
           }
           event @ quick_xml::events::Event::Text(_)
+          | event @ quick_xml::events::Event::CData(_)
           | event @ quick_xml::events::Event::GeneralRef(_) => {
             xml_value_seen = true;
             match event {
               quick_xml::events::Event::Text(t) => {
                 crate::common::push_xml_text(&mut xml_value_raw, t)?;
+              }
+              quick_xml::events::Event::CData(t) => {
+                crate::common::push_xml_cdata(&mut xml_value_raw, t)?;
               }
               quick_xml::events::Event::GeneralRef(r) => {
                 crate::common::push_xml_general_ref(
@@ -342,11 +346,15 @@ impl crate::schemas::extensions::Property {
             e_opt = Some(e.into_owned());
           }
           event @ quick_xml::events::Event::Text(_)
+          | event @ quick_xml::events::Event::CData(_)
           | event @ quick_xml::events::Event::GeneralRef(_) => {
             xml_value_seen = true;
             match event {
               quick_xml::events::Event::Text(t) => {
                 crate::common::push_xml_text(&mut xml_value_raw, t)?;
+              }
+              quick_xml::events::Event::CData(t) => {
+                crate::common::push_xml_cdata(&mut xml_value_raw, t)?;
               }
               quick_xml::events::Event::GeneralRef(r) => {
                 crate::common::push_xml_general_ref(
@@ -512,6 +520,9 @@ impl crate::schemas::extensions::CtExtension {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -549,6 +560,9 @@ impl crate::schemas::extensions::CtExtension {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
