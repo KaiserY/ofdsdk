@@ -7,7 +7,10 @@ use crate::models::sdk_data::{
   Schema as SdkDataSchema, Struct as SdkDataStruct,
 };
 use crate::sdk_code::schemas::escape_ident;
-use crate::sdk_data::compatibility::{enum_value_alias_rules, find_missing_attribute_rule};
+use crate::sdk_data::compatibility::{
+  enum_value_alias_rules, find_default_attribute_rule, find_default_child_rule,
+  find_missing_attribute_rule,
+};
 
 #[derive(Clone, Copy)]
 enum DeserializeMode {
@@ -279,14 +282,44 @@ fn gen_struct_deserializer(
 
     if !attr.is_option {
       let attr_name_literal = syn::LitStr::new(&attr.ident, Span::call_site());
+      let default_attr_rule = find_default_attribute_rule(
+        compatibility_rules,
+        &sdk_data_schema.module_name,
+        &s.ident,
+        &attr.name,
+        &attr.ident,
+      );
       if let Some(rule) = missing_attr_rule {
         let default_value = match &rule.action {
           CompatibilityAction::TreatAsString { default_value } => {
             default_value.as_deref().unwrap_or_default()
           }
+          CompatibilityAction::DefaultAttribute { .. } => unreachable!(),
+          CompatibilityAction::DefaultChild { .. } => unreachable!(),
           CompatibilityAction::OptionalAttribute {} => unreachable!(),
           CompatibilityAction::OptionalChild {} => unreachable!(),
           CompatibilityAction::EnumValueAlias { .. } => unreachable!(),
+        };
+        let default_expr = gen_default_compat_value_expr(
+          &struct_name_literal,
+          &attr_name_literal,
+          &attr.type_kind,
+          &attr.resolved_type,
+          default_value,
+        )?;
+
+        field_unwraps.push(parse2(quote! {
+          let #attr_ident = match #attr_ident {
+            Some(value) => value,
+            None => #default_expr,
+          };
+        })?);
+      } else if let Some(rule) = default_attr_rule {
+        let default_value = match &rule.action {
+          CompatibilityAction::DefaultAttribute { default_value } => {
+            default_value.as_deref().unwrap_or_default()
+          }
+          _ => unreachable!(),
         };
         let default_expr = gen_default_compat_value_expr(
           &struct_name_literal,
@@ -375,10 +408,39 @@ fn gen_struct_deserializer(
 
     if child.ident != "xml_value" && !child.is_option && !child.is_vec {
       let child_name_literal = syn::LitStr::new(&child.ident, Span::call_site());
-      field_unwraps.push(parse2(quote! {
-        let #child_ident = #child_ident
-          .ok_or_else(|| crate::common::missing_field(#struct_name_literal, #child_name_literal))?;
-      })?);
+      let default_child_rule = find_default_child_rule(
+        compatibility_rules,
+        &sdk_data_schema.module_name,
+        &s.ident,
+        &child.name,
+        &child.ident,
+      );
+      if let Some(rule) = default_child_rule {
+        let default_value = match &rule.action {
+          CompatibilityAction::DefaultChild { default_value } => {
+            default_value.as_deref().unwrap_or_default()
+          }
+          _ => unreachable!(),
+        };
+        let default_expr = gen_default_compat_value_expr(
+          &struct_name_literal,
+          &child_name_literal,
+          &child.type_kind,
+          &child.resolved_type,
+          default_value,
+        )?;
+        field_unwraps.push(parse2(quote! {
+          let #child_ident = match #child_ident {
+            Some(value) => value,
+            None => #default_expr,
+          };
+        })?);
+      } else {
+        field_unwraps.push(parse2(quote! {
+          let #child_ident = #child_ident
+            .ok_or_else(|| crate::common::missing_field(#struct_name_literal, #child_name_literal))?;
+        })?);
+      }
     }
 
     field_idents.push(child_ident);
@@ -748,11 +810,15 @@ fn gen_xml_value_event_match_arm(
 ) -> anyhow::Result<Arm> {
   Ok(parse2(quote! {
     event @ quick_xml::events::Event::Text(_)
+    | event @ quick_xml::events::Event::CData(_)
     | event @ quick_xml::events::Event::GeneralRef(_) => {
       #child_seen_ident = true;
       match event {
         quick_xml::events::Event::Text(t) => {
           crate::common::push_xml_text(&mut #child_raw_ident, t)?;
+        }
+        quick_xml::events::Event::CData(t) => {
+          crate::common::push_xml_cdata(&mut #child_raw_ident, t)?;
         }
         quick_xml::events::Event::GeneralRef(r) => {
           crate::common::push_xml_general_ref(
@@ -958,6 +1024,12 @@ fn gen_simple_child_value_block(
                 first_text = Some(text);
               }
             }
+            quick_xml::events::Event::CData(text) => {
+              if let Some(first) = first_text.take() {
+                crate::common::push_xml_text(&mut value, first)?;
+              }
+              crate::common::push_xml_cdata(&mut value, text)?;
+            }
             quick_xml::events::Event::GeneralRef(text) => {
               if let Some(first) = first_text.take() {
                 crate::common::push_xml_text(&mut value, first)?;
@@ -1018,6 +1090,9 @@ fn gen_simple_child_value_block(
         loop {
           match xml_reader.read_event()? {
             quick_xml::events::Event::Text(text) => crate::common::push_xml_text(&mut value, text)?,
+            quick_xml::events::Event::CData(text) => {
+              crate::common::push_xml_cdata(&mut value, text)?
+            }
             quick_xml::events::Event::GeneralRef(text) => {
               crate::common::push_xml_general_ref(&mut value, text, #struct_name, #field_name)?;
             }
@@ -1081,6 +1156,12 @@ fn gen_simple_child_value_block(
             } else {
               first_text = Some(text);
             }
+          }
+          quick_xml::events::Event::CData(text) => {
+            if let Some(first) = first_text.take() {
+              crate::common::push_xml_text(&mut value, first)?;
+            }
+            crate::common::push_xml_cdata(&mut value, text)?;
           }
           quick_xml::events::Event::GeneralRef(text) => {
             if let Some(first) = first_text.take() {

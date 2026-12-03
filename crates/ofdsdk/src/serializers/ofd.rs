@@ -8,6 +8,7 @@ impl crate::schemas::ofd::OfdDocType {
   pub fn as_xml_str(&self) -> &'static str {
     match self {
       Self::Ofd => "OFD",
+      Self::_OfdA => "OFD-A",
     }
   }
   pub fn to_xml(&self) -> String {

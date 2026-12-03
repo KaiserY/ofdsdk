@@ -302,6 +302,9 @@ impl crate::schemas::attachments::CtAttachment {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -337,7 +340,10 @@ impl crate::schemas::attachments::CtAttachment {
         }
       }
     }
-    let id = id.ok_or_else(|| crate::common::missing_field("CtAttachment", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => "0".to_string(),
+    };
     let name = name.ok_or_else(|| crate::common::missing_field("CtAttachment", "name"))?;
     let file_loc =
       file_loc.ok_or_else(|| crate::common::missing_field("CtAttachment", "file_loc"))?;
@@ -483,7 +489,10 @@ impl crate::schemas::attachments::CtAttachment {
         }
       }
     }
-    let id = id.ok_or_else(|| crate::common::missing_field("CtAttachment", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => "0".to_string(),
+    };
     let name = name.ok_or_else(|| crate::common::missing_field("CtAttachment", "name"))?;
     let file_loc =
       file_loc.ok_or_else(|| crate::common::missing_field("CtAttachment", "file_loc"))?;

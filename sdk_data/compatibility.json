@@ -57,6 +57,102 @@
       "Action": {
         "OptionalAttribute": {}
       }
+    },
+    {
+      "Schema": "attachments",
+      "Type": "CtAttachment",
+      "Field": "ID",
+      "Action": {
+        "DefaultAttribute": {
+          "DefaultValue": "0"
+        }
+      }
+    },
+    {
+      "Schema": "page",
+      "Type": "TextObject",
+      "Field": "ID",
+      "Action": {
+        "DefaultAttribute": {
+          "DefaultValue": "0"
+        }
+      }
+    },
+    {
+      "Schema": "page",
+      "Type": "PathObject",
+      "Field": "ID",
+      "Action": {
+        "DefaultAttribute": {
+          "DefaultValue": "0"
+        }
+      }
+    },
+    {
+      "Schema": "page",
+      "Type": "PathObject",
+      "Field": "Boundary",
+      "Action": {
+        "DefaultAttribute": {
+          "DefaultValue": ""
+        }
+      }
+    },
+    {
+      "Schema": "document",
+      "Type": "CommonData",
+      "Field": "MaxUnitID",
+      "Action": {
+        "DefaultChild": {
+          "DefaultValue": "0"
+        }
+      }
+    },
+    {
+      "Schema": "res",
+      "Type": "Res",
+      "Field": "BaseLoc",
+      "Action": {
+        "DefaultAttribute": {
+          "DefaultValue": ""
+        }
+      }
+    },
+    {
+      "Schema": "page",
+      "Type": "ImageObject",
+      "Field": "ResourceID",
+      "Action": {
+        "DefaultAttribute": {
+          "DefaultValue": "0"
+        }
+      }
+    },
+    {
+      "Schema": "document",
+      "Type": "CommonData",
+      "Field": "PageArea",
+      "Action": {
+        "OptionalChild": {}
+      }
+    },
+    {
+      "Schema": "definitions",
+      "Type": "CtPageArea",
+      "Field": "PhysicalBox",
+      "Action": {
+        "DefaultChild": {
+          "DefaultValue": "0 0 210 297"
+        }
+      }
+    },
+    {
+      "Schema": "signature",
+      "Type": "Provider",
+      "Field": "ProviderName",
+      "Action": {
+        "OptionalAttribute": {}
+      }
     }
   ]
 }

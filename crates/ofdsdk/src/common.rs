@@ -157,6 +157,21 @@ fn invalid_field_value_bytes(ty: &'static str, field: &'static str, value: &[u8]
 }
 
 #[inline(always)]
+pub(crate) fn push_xml_cdata(
+  value: &mut Option<String>,
+  text: quick_xml::events::BytesCData<'_>,
+) -> Result<(), SdkError> {
+  let text = text.xml10_content()?;
+  if let Some(value) = value {
+    value.push_str(text.as_ref());
+  } else {
+    *value = Some(text.into_owned());
+  }
+
+  Ok(())
+}
+
+#[inline(always)]
 pub(crate) fn push_xml_text(
   value: &mut Option<String>,
   text: quick_xml::events::BytesText<'_>,
@@ -179,13 +194,26 @@ pub(crate) fn push_xml_general_ref(
   field: &'static str,
 ) -> Result<(), SdkError> {
   let entity = text.xml10_content()?;
-  let entity = quick_xml::escape::resolve_predefined_entity(entity.as_ref())
-    .ok_or_else(|| invalid_field_value(ty, field, entity.to_string()))?;
+  let entity = match quick_xml::escape::resolve_predefined_entity(entity.as_ref()) {
+    Some(entity) => entity.to_owned(),
+    None => {
+      let raw = entity.as_ref();
+      let code = raw
+        .strip_prefix("#x")
+        .or_else(|| raw.strip_prefix("#X"))
+        .and_then(|hex| u32::from_str_radix(hex, 16).ok())
+        .or_else(|| raw.strip_prefix('#').and_then(|dec| dec.parse().ok()));
+      match code.and_then(char::from_u32) {
+        Some(ch) => ch.to_string(),
+        None => return Err(invalid_field_value(ty, field, raw.to_string())),
+      }
+    }
+  };
 
   if let Some(value) = value {
-    value.push_str(entity);
+    value.push_str(&entity);
   } else {
-    *value = Some(entity.to_owned());
+    *value = Some(entity);
   }
 
   Ok(())
@@ -203,6 +231,7 @@ pub(crate) fn read_text_content_io<R: BufRead>(
     buf.clear();
     match xml_reader.read_event_into(buf)? {
       Event::Text(text) => push_xml_text(&mut value, text)?,
+      Event::CData(text) => push_xml_cdata(&mut value, text)?,
       Event::GeneralRef(text) => push_xml_general_ref(&mut value, text, spec.ty, spec.field)?,
       Event::End(end) => match end.name().as_ref() {
         name if name == spec.tag_name_prefix || name == spec.tag_name => break,
@@ -243,6 +272,12 @@ where
         } else {
           first_text = Some(text.into_owned());
         }
+      }
+      Event::CData(text) => {
+        if let Some(first) = first_text.take() {
+          push_xml_text(&mut value, first)?;
+        }
+        push_xml_cdata(&mut value, text)?;
       }
       Event::GeneralRef(text) => {
         if let Some(first) = first_text.take() {

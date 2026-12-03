@@ -45,9 +45,9 @@ impl crate::schemas::signature::Provider {
     if with_xmlns {
       writer.write_str(r#" xmlns:ofd="http://www.ofdspec.org/2016""#)?;
     }
-    {
+    if let Some(provider_name) = &self.provider_name {
       writer.write_str(" ProviderName=\"")?;
-      writer.write_str(&quick_xml::escape::escape(self.provider_name.as_str()))?;
+      writer.write_str(&quick_xml::escape::escape(provider_name.as_str()))?;
       writer.write_char('"')?;
     }
     if let Some(version) = &self.version {

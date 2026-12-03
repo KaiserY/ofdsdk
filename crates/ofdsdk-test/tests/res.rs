@@ -148,3 +148,10 @@ fn res_draw_params_round_trip() {
     Some("127 127 127")
   );
 }
+
+#[test]
+fn res_base_loc_defaults_when_missing() {
+  let xml = r#"<ofd:Res xmlns:ofd="http://www.ofdspec.org/2016"></ofd:Res>"#;
+  let res = xml.parse::<ofdsdk::schemas::res::Res>().unwrap();
+  assert_eq!(res.base_loc, "");
+}

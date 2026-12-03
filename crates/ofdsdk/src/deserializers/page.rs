@@ -1236,6 +1236,9 @@ impl crate::schemas::page::Page {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(&mut value, text, "Page", "page_res")?;
                       }
@@ -2151,7 +2154,15 @@ impl crate::schemas::page::TextObject {
       boundary.ok_or_else(|| crate::common::missing_field("TextObject", "boundary"))?;
     let font = font.ok_or_else(|| crate::common::missing_field("TextObject", "font"))?;
     let size = size.ok_or_else(|| crate::common::missing_field("TextObject", "size"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("TextObject", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("TextObject", "id", value.clone()))?
+      }
+    };
     Ok(Self {
       boundary,
       name,
@@ -2507,7 +2518,15 @@ impl crate::schemas::page::TextObject {
       boundary.ok_or_else(|| crate::common::missing_field("TextObject", "boundary"))?;
     let font = font.ok_or_else(|| crate::common::missing_field("TextObject", "font"))?;
     let size = size.ok_or_else(|| crate::common::missing_field("TextObject", "size"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("TextObject", "id"))?;
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("TextObject", "id", value.clone()))?
+      }
+    };
     Ok(Self {
       boundary,
       name,
@@ -2788,6 +2807,9 @@ impl crate::schemas::page::PathObject {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -2823,9 +2845,19 @@ impl crate::schemas::page::PathObject {
         }
       }
     }
-    let boundary =
-      boundary.ok_or_else(|| crate::common::missing_field("PathObject", "boundary"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("PathObject", "id"))?;
+    let boundary = match boundary {
+      Some(value) => value,
+      None => "".to_string(),
+    };
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("PathObject", "id", value.clone()))?
+      }
+    };
     let abbreviated_data = abbreviated_data
       .ok_or_else(|| crate::common::missing_field("PathObject", "abbreviated_data"))?;
     Ok(Self {
@@ -3113,9 +3145,19 @@ impl crate::schemas::page::PathObject {
         }
       }
     }
-    let boundary =
-      boundary.ok_or_else(|| crate::common::missing_field("PathObject", "boundary"))?;
-    let id = id.ok_or_else(|| crate::common::missing_field("PathObject", "id"))?;
+    let boundary = match boundary {
+      Some(value) => value,
+      None => "".to_string(),
+    };
+    let id = match id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value
+          .parse::<u32>()
+          .map_err(|_| crate::common::invalid_field_value("PathObject", "id", value.clone()))?
+      }
+    };
     let abbreviated_data = abbreviated_data
       .ok_or_else(|| crate::common::missing_field("PathObject", "abbreviated_data"))?;
     Ok(Self {
@@ -3376,8 +3418,15 @@ impl crate::schemas::page::ImageObject {
     }
     let boundary =
       boundary.ok_or_else(|| crate::common::missing_field("ImageObject", "boundary"))?;
-    let resource_id =
-      resource_id.ok_or_else(|| crate::common::missing_field("ImageObject", "resource_id"))?;
+    let resource_id = match resource_id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value.parse::<u32>().map_err(|_| {
+          crate::common::invalid_field_value("ImageObject", "resource_id", value.clone())
+        })?
+      }
+    };
     let id = id.ok_or_else(|| crate::common::missing_field("ImageObject", "id"))?;
     Ok(Self {
       boundary,
@@ -3623,8 +3672,15 @@ impl crate::schemas::page::ImageObject {
     }
     let boundary =
       boundary.ok_or_else(|| crate::common::missing_field("ImageObject", "boundary"))?;
-    let resource_id =
-      resource_id.ok_or_else(|| crate::common::missing_field("ImageObject", "resource_id"))?;
+    let resource_id = match resource_id {
+      Some(value) => value,
+      None => {
+        let value = "0".to_string();
+        value.parse::<u32>().map_err(|_| {
+          crate::common::invalid_field_value("ImageObject", "resource_id", value.clone())
+        })?
+      }
+    };
     let id = id.ok_or_else(|| crate::common::missing_field("ImageObject", "id"))?;
     Ok(Self {
       boundary,
@@ -5665,11 +5721,15 @@ impl crate::schemas::page::TextCode {
             e_opt = Some(e);
           }
           event @ quick_xml::events::Event::Text(_)
+          | event @ quick_xml::events::Event::CData(_)
           | event @ quick_xml::events::Event::GeneralRef(_) => {
             xml_value_seen = true;
             match event {
               quick_xml::events::Event::Text(t) => {
                 crate::common::push_xml_text(&mut xml_value_raw, t)?;
+              }
+              quick_xml::events::Event::CData(t) => {
+                crate::common::push_xml_cdata(&mut xml_value_raw, t)?;
               }
               quick_xml::events::Event::GeneralRef(r) => {
                 crate::common::push_xml_general_ref(
@@ -5786,11 +5846,15 @@ impl crate::schemas::page::TextCode {
             e_opt = Some(e.into_owned());
           }
           event @ quick_xml::events::Event::Text(_)
+          | event @ quick_xml::events::Event::CData(_)
           | event @ quick_xml::events::Event::GeneralRef(_) => {
             xml_value_seen = true;
             match event {
               quick_xml::events::Event::Text(t) => {
                 crate::common::push_xml_text(&mut xml_value_raw, t)?;
+              }
+              quick_xml::events::Event::CData(t) => {
+                crate::common::push_xml_cdata(&mut xml_value_raw, t)?;
               }
               quick_xml::events::Event::GeneralRef(r) => {
                 crate::common::push_xml_general_ref(
@@ -6632,6 +6696,9 @@ impl crate::schemas::page::CtCgTransform {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -8216,6 +8283,9 @@ impl crate::schemas::page::CtPath {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(

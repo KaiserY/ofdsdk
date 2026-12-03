@@ -221,7 +221,9 @@ impl crate::schemas::document::CommonData {
     {
       writer.write_str(child)?;
     }
-    self.page_area.write_xml_named(writer, false, "PageArea")?;
+    if let Some(page_area) = &self.page_area {
+      page_area.write_xml_named(writer, false, "PageArea")?;
+    }
     for (_, child) in self
       .xml_other_children
       .iter()

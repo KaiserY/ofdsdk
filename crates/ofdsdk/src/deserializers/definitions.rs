@@ -441,6 +441,9 @@ impl crate::schemas::definitions::CtPageArea {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -476,6 +479,9 @@ impl crate::schemas::definitions::CtPageArea {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -513,6 +519,9 @@ impl crate::schemas::definitions::CtPageArea {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -549,6 +558,9 @@ impl crate::schemas::definitions::CtPageArea {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -584,8 +596,10 @@ impl crate::schemas::definitions::CtPageArea {
         }
       }
     }
-    let physical_box =
-      physical_box.ok_or_else(|| crate::common::missing_field("CtPageArea", "physical_box"))?;
+    let physical_box = match physical_box {
+      Some(value) => value,
+      None => "0 0 210 297".to_string(),
+    };
     Ok(Self {
       physical_box,
       application_box,
@@ -736,8 +750,10 @@ impl crate::schemas::definitions::CtPageArea {
         }
       }
     }
-    let physical_box =
-      physical_box.ok_or_else(|| crate::common::missing_field("CtPageArea", "physical_box"))?;
+    let physical_box = match physical_box {
+      Some(value) => value,
+      None => "0 0 210 297".to_string(),
+    };
     Ok(Self {
       physical_box,
       application_box,

@@ -118,8 +118,6 @@ impl crate::schemas::signature::Provider {
         }
       }
     }
-    let provider_name =
-      provider_name.ok_or_else(|| crate::common::missing_field("Provider", "provider_name"))?;
     Ok(Self {
       provider_name,
       version,
@@ -201,8 +199,6 @@ impl crate::schemas::signature::Provider {
         }
       }
     }
-    let provider_name =
-      provider_name.ok_or_else(|| crate::common::missing_field("Provider", "provider_name"))?;
     Ok(Self {
       provider_name,
       version,
@@ -296,6 +292,9 @@ impl crate::schemas::signature::Reference {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -913,6 +912,9 @@ impl crate::schemas::signature::Seal {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(&mut value, text, "Seal", "base_loc")?;
                       }
@@ -1125,6 +1127,9 @@ impl crate::schemas::signature::SignedInfo {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
                       }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
+                      }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
                           &mut value,
@@ -1160,6 +1165,9 @@ impl crate::schemas::signature::SignedInfo {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(
@@ -1497,6 +1505,9 @@ impl crate::schemas::signature::Signature {
                     match xml_reader.read_event()? {
                       quick_xml::events::Event::Text(text) => {
                         crate::common::push_xml_text(&mut value, text)?
+                      }
+                      quick_xml::events::Event::CData(text) => {
+                        crate::common::push_xml_cdata(&mut value, text)?
                       }
                       quick_xml::events::Event::GeneralRef(text) => {
                         crate::common::push_xml_general_ref(

@@ -39,10 +39,11 @@
       </xs:sequence>
       <xs:attribute name="Version" type="xs:string" use="required"
         fixed="1.0" />
-      <xs:attribute name="DocType" use="required" fixed="OFD">
+      <xs:attribute name="DocType" use="required">
         <xs:simpleType>
           <xs:restriction base="xs:string">
             <xs:enumeration value="OFD" />
+            <xs:enumeration value="OFD-A" />
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>
