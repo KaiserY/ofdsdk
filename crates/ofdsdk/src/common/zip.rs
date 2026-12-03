@@ -62,6 +62,18 @@ pub fn resolve_zip_child_path(base_dir: &str, target: &str) -> String {
 }
 
 #[cfg(feature = "parts")]
+fn zip_entry_index<R: std::io::Read + std::io::Seek>(
+  archive: &zip::ZipArchive<R>,
+  path: &str,
+) -> Option<usize> {
+  archive.index_for_name(path).or_else(|| {
+    archive
+      .file_names()
+      .position(|name| name.is_ok_and(|name| name.eq_ignore_ascii_case(path)))
+  })
+}
+
+#[cfg(feature = "parts")]
 pub fn read_zip_data<R: std::io::Read + std::io::Seek>(
   archive: &mut zip::ZipArchive<R>,
   path: &str,
@@ -69,17 +81,9 @@ pub fn read_zip_data<R: std::io::Read + std::io::Seek>(
   use std::io::Read;
 
   let normalized_path = resolve_zip_file_path(path);
-  let entry_path = if archive.file_names().any(|name| name == normalized_path) {
-    normalized_path
-  } else {
-    let lower = normalized_path.to_ascii_lowercase();
-    archive
-      .file_names()
-      .find(|name| name.to_ascii_lowercase() == lower)
-      .map(str::to_string)
-      .ok_or(zip::result::ZipError::FileNotFound)?
-  };
-  let mut zip_entry = archive.by_name(&entry_path)?;
+  let index =
+    zip_entry_index(archive, &normalized_path).ok_or(zip::result::ZipError::FileNotFound)?;
+  let mut zip_entry = archive.by_index(index)?;
   let mut data = Vec::with_capacity(zip_entry.size() as usize);
   zip_entry.read_to_end(&mut data)?;
   Ok(data)
@@ -92,15 +96,22 @@ pub fn read_other_zip_parts<R: std::io::Read + std::io::Seek>(
 ) -> Result<Vec<OtherPart>, SdkError> {
   use std::io::Read;
 
+  let loaded_indices: std::collections::HashSet<_> = entry_set
+    .iter()
+    .filter_map(|path| zip_entry_index(archive, path))
+    .collect();
   let mut parts = Vec::new();
 
   for index in 0..archive.len() {
+    if loaded_indices.contains(&index) {
+      continue;
+    }
     let mut zip_entry = archive.by_index(index)?;
     if zip_entry.is_dir() {
       continue;
     }
 
-    let inner_path = resolve_zip_file_path(zip_entry.name());
+    let inner_path = resolve_zip_file_path(&zip_entry.name()?);
     if entry_set.contains(&inner_path) {
       continue;
     }
@@ -167,7 +178,7 @@ where
 
 #[cfg(feature = "parts")]
 pub fn load_optional_zip_part<R, T, F>(
-  _current_dir: &str,
+  current_dir: &str,
   child_paths: Vec<String>,
   archive: &mut zip::ZipArchive<R>,
   mut load: F,
@@ -176,12 +187,15 @@ where
   R: std::io::Read + std::io::Seek,
   F: FnMut(&str, &mut zip::ZipArchive<R>) -> Result<T, SdkError>,
 {
-  match child_paths.len() {
-    0 => Ok(None),
-    1 => match load(&child_paths[0], archive) {
-      Ok(part) => Ok(Some(Box::new(part))),
-      Err(SdkError::ZipError(zip::result::ZipError::FileNotFound)) => Ok(None),
-      Err(err) => Err(err),
+  match child_paths.as_slice() {
+    [] => Ok(None),
+    [child_path] => match load(child_path, archive) {
+      Err(SdkError::ZipError(zip::result::ZipError::FileNotFound))
+        if zip_entry_index(archive, &resolve_zip_child_path(current_dir, child_path)).is_none() =>
+      {
+        Ok(None)
+      }
+      result => result.map(|part| Some(Box::new(part))),
     },
     _ => Err(SdkError::CommonError(
       "multiple child paths for optional part".to_string(),
@@ -191,7 +205,7 @@ where
 
 #[cfg(feature = "parts")]
 pub fn load_optional_zip_part_with_context<R, T, C, F>(
-  _current_dir: &str,
+  current_dir: &str,
   child_paths: Vec<String>,
   child_contexts: Vec<C>,
   child_api_name: &str,
@@ -209,21 +223,10 @@ where
     )));
   }
 
-  match child_paths.len() {
-    0 => Ok(None),
-    1 => {
-      let child_path = child_paths.into_iter().next().unwrap();
-      let child_context = child_contexts.into_iter().next().unwrap();
-      match load(&child_path, child_context, archive) {
-        Ok(part) => Ok(Some(Box::new(part))),
-        Err(SdkError::ZipError(zip::result::ZipError::FileNotFound)) => Ok(None),
-        Err(err) => Err(err),
-      }
-    }
-    _ => Err(SdkError::CommonError(
-      "multiple child paths for optional part".to_string(),
-    )),
-  }
+  let mut child_contexts = child_contexts.into_iter();
+  load_optional_zip_part(current_dir, child_paths, archive, |child_path, archive| {
+    load(child_path, child_contexts.next().unwrap(), archive)
+  })
 }
 
 #[cfg(feature = "parts")]

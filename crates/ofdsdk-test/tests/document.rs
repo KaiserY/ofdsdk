@@ -50,7 +50,15 @@ fn document_round_trip() {
   let document: Document = DOCUMENT_XML.parse().unwrap();
 
   assert_eq!(document.common_data.max_unit_id, 789);
-  assert_eq!(document.common_data.page_area.as_ref().unwrap().physical_box, "0 0 210 140");
+  assert_eq!(
+    document
+      .common_data
+      .page_area
+      .as_ref()
+      .unwrap()
+      .physical_box,
+    "0 0 210 140"
+  );
   assert_eq!(document.common_data.public_res, vec!["PublicRes.xml"]);
   assert_eq!(document.common_data.document_res, vec!["DocumentRes.xml"]);
   assert_eq!(document.common_data.template_page.len(), 5);

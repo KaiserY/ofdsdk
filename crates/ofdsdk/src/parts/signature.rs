@@ -37,12 +37,18 @@ impl Signature {
       seal_file_paths.push(value_1.base_loc.clone());
     }
     let seal_file = crate::common::load_optional_zip_part(
-      &current_dir,
-      seal_file_paths,
+      "",
+      {
+        let mut paths = seal_file_paths;
+        for path in &mut paths {
+          let child_path = path.as_str();
+          *path = crate::common::resolve_zip_child_path(&current_dir, child_path);
+        }
+        paths
+      },
       archive,
-      |child_path, archive| {
-        let resolved_path = crate::common::resolve_zip_child_path(&current_dir, child_path);
-        crate::parts::seal_file::SealFile::new_from_archive(&resolved_path, archive)
+      |resolved_path, archive| {
+        crate::parts::seal_file::SealFile::new_from_archive(resolved_path, archive)
       },
     )?;
     Ok(Self {

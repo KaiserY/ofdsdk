@@ -194,26 +194,21 @@ pub(crate) fn push_xml_general_ref(
   field: &'static str,
 ) -> Result<(), SdkError> {
   let entity = text.xml10_content()?;
-  let entity = match quick_xml::escape::resolve_predefined_entity(entity.as_ref()) {
-    Some(entity) => entity.to_owned(),
-    None => {
-      let raw = entity.as_ref();
-      let code = raw
-        .strip_prefix("#x")
-        .or_else(|| raw.strip_prefix("#X"))
-        .and_then(|hex| u32::from_str_radix(hex, 16).ok())
-        .or_else(|| raw.strip_prefix('#').and_then(|dec| dec.parse().ok()));
-      match code.and_then(char::from_u32) {
-        Some(ch) => ch.to_string(),
-        None => return Err(invalid_field_value(ty, field, raw.to_string())),
-      }
-    }
-  };
-
-  if let Some(value) = value {
-    value.push_str(&entity);
+  if let Some(predefined) = quick_xml::escape::resolve_predefined_entity(entity.as_ref()) {
+    value.get_or_insert_with(String::new).push_str(predefined);
   } else {
-    *value = Some(entity);
+    let character = text
+      .resolve_char_ref()
+      .ok()
+      .flatten()
+      .filter(|character| {
+        matches!(
+          *character,
+          '\t' | '\n' | '\r' | ' '..='\u{fffd}' | '\u{10000}'..=char::MAX
+        )
+      })
+      .ok_or_else(|| invalid_field_value(ty, field, entity.into_owned()))?;
+    value.get_or_insert_with(String::new).push(character);
   }
 
   Ok(())

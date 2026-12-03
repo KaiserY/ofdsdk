@@ -182,14 +182,17 @@ fn read_zip_entries(bytes: &[u8], file_name: &str, label: &str) -> BTreeMap<Stri
       continue;
     }
 
+    let entry_name = file
+      .name()
+      .unwrap_or_else(|err| {
+        panic!("failed to decode {label} zip entry {idx} for {file_name}: {err}")
+      })
+      .into_owned();
     let mut data = Vec::new();
     file.read_to_end(&mut data).unwrap_or_else(|err| {
-      panic!(
-        "failed to read {label} zip entry {} for {file_name}: {err}",
-        file.name()
-      )
+      panic!("failed to read {label} zip entry {entry_name} for {file_name}: {err}")
     });
-    entries.insert(file.name().to_string(), data);
+    entries.insert(entry_name, data);
   }
 
   entries

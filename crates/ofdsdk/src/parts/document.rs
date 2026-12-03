@@ -59,12 +59,18 @@ impl Document {
       annotations_paths.push(value.clone());
     }
     let annotations = crate::common::load_optional_zip_part(
-      &current_dir,
-      annotations_paths,
+      "",
+      {
+        let mut paths = annotations_paths;
+        for path in &mut paths {
+          let child_path = path.as_str();
+          *path = crate::common::resolve_zip_child_path(&current_dir, child_path);
+        }
+        paths
+      },
       archive,
-      |child_path, archive| {
-        let resolved_path = crate::common::resolve_zip_child_path(&current_dir, child_path);
-        crate::parts::annotations::Annotations::new_from_archive(&resolved_path, archive)
+      |resolved_path, archive| {
+        crate::parts::annotations::Annotations::new_from_archive(resolved_path, archive)
       },
     )?;
     let mut attachments_paths: Vec<String> = vec![];
@@ -72,12 +78,18 @@ impl Document {
       attachments_paths.push(value.clone());
     }
     let attachments = crate::common::load_optional_zip_part(
-      &current_dir,
-      attachments_paths,
+      "",
+      {
+        let mut paths = attachments_paths;
+        for path in &mut paths {
+          let child_path = path.as_str();
+          *path = crate::common::resolve_zip_child_path(&current_dir, child_path);
+        }
+        paths
+      },
       archive,
-      |child_path, archive| {
-        let resolved_path = crate::common::resolve_zip_child_path(&current_dir, child_path);
-        crate::parts::attachments::Attachments::new_from_archive(&resolved_path, archive)
+      |resolved_path, archive| {
+        crate::parts::attachments::Attachments::new_from_archive(resolved_path, archive)
       },
     )?;
     let mut custom_tags_paths: Vec<String> = vec![];
@@ -85,12 +97,18 @@ impl Document {
       custom_tags_paths.push(value.clone());
     }
     let custom_tags = crate::common::load_optional_zip_part(
-      &current_dir,
-      custom_tags_paths,
+      "",
+      {
+        let mut paths = custom_tags_paths;
+        for path in &mut paths {
+          let child_path = path.as_str();
+          *path = crate::common::resolve_zip_child_path(&current_dir, child_path);
+        }
+        paths
+      },
       archive,
-      |child_path, archive| {
-        let resolved_path = crate::common::resolve_zip_child_path(&current_dir, child_path);
-        crate::parts::custom_tags::CustomTags::new_from_archive(&resolved_path, archive)
+      |resolved_path, archive| {
+        crate::parts::custom_tags::CustomTags::new_from_archive(resolved_path, archive)
       },
     )?;
     let mut extensions_paths: Vec<String> = vec![];
@@ -98,12 +116,18 @@ impl Document {
       extensions_paths.push(value.clone());
     }
     let extensions = crate::common::load_optional_zip_part(
-      &current_dir,
-      extensions_paths,
+      "",
+      {
+        let mut paths = extensions_paths;
+        for path in &mut paths {
+          let child_path = path.as_str();
+          *path = crate::common::resolve_zip_child_path(&current_dir, child_path);
+        }
+        paths
+      },
       archive,
-      |child_path, archive| {
-        let resolved_path = crate::common::resolve_zip_child_path(&current_dir, child_path);
-        crate::parts::extensions::Extensions::new_from_archive(&resolved_path, archive)
+      |resolved_path, archive| {
+        crate::parts::extensions::Extensions::new_from_archive(resolved_path, archive)
       },
     )?;
     let mut public_res_paths: Vec<String> = vec![];
@@ -147,12 +171,18 @@ impl Document {
       signatures_paths.push(value.clone());
     }
     let signatures = crate::common::load_optional_zip_part(
-      &current_dir,
-      signatures_paths,
+      "",
+      {
+        let mut paths = signatures_paths;
+        for path in &mut paths {
+          let child_path = path.as_str();
+          *path = crate::common::resolve_zip_file_path(child_path);
+        }
+        paths
+      },
       archive,
-      |child_path, archive| {
-        let resolved_path = crate::common::resolve_zip_file_path(child_path);
-        crate::parts::signatures::Signatures::new_from_archive(&resolved_path, archive)
+      |resolved_path, archive| {
+        crate::parts::signatures::Signatures::new_from_archive(resolved_path, archive)
       },
     )?;
     let mut versions_paths: Vec<String> = vec![];

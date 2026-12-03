@@ -113,6 +113,15 @@ fn load_child_stmt(spec: LoadChildStmt<'_>) -> TokenStream {
     skip_missing,
   } = spec;
 
+  let resolved_paths = quote! {{
+    let mut paths = #path_expr;
+    for path in &mut paths {
+      let child_path = path.as_str();
+      *path = #path_resolve;
+    }
+    paths
+  }};
+
   match (is_many, is_required, contexts_expr, skip_missing) {
     (true, _, Some(contexts_ident), true) => quote! {
       if #path_expr.len() != #contexts_ident.len() {
@@ -225,15 +234,14 @@ fn load_child_stmt(spec: LoadChildStmt<'_>) -> TokenStream {
     },
     (false, false, Some(contexts_ident), _) => quote! {
       let #child_field_ident = crate::common::load_optional_zip_part_with_context(
-        &current_dir,
-        #path_expr,
+        "",
+        #resolved_paths,
         #contexts_ident,
         #child_api_name,
         archive,
-        |child_path, child_context, archive| {
-          let resolved_path = #path_resolve;
+        |resolved_path, child_context, archive| {
           crate::parts::#child_module_ident::#child_struct_ident::new_from_archive(
-            &resolved_path,
+            resolved_path,
             child_context,
             archive,
           )
@@ -242,13 +250,12 @@ fn load_child_stmt(spec: LoadChildStmt<'_>) -> TokenStream {
     },
     (false, false, None, _) => quote! {
       let #child_field_ident = crate::common::load_optional_zip_part(
-        &current_dir,
-        #path_expr,
+        "",
+        #resolved_paths,
         archive,
-        |child_path, archive| {
-          let resolved_path = #path_resolve;
+        |resolved_path, archive| {
           crate::parts::#child_module_ident::#child_struct_ident::new_from_archive(
-            &resolved_path,
+            resolved_path,
             archive,
           )
         },

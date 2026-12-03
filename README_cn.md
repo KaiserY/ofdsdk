@@ -14,7 +14,7 @@
 - 在启用 `parts` 特性后，提供 OFD 包级别的读取与保存能力
 - 将现实世界中的兼容性差异收敛到生成数据，而不是在运行时散落特判
 
-当前版本为 `0.2.3`。
+当前版本为 `0.3.0`。
 
 ## 当前能力
 
@@ -37,17 +37,17 @@
 
 ```toml
 [dependencies]
-ofdsdk = "0.2.3"
+ofdsdk = "0.3.0"
 ```
 
 如果还需要读取 `.ofd` 压缩包：
 
 ```toml
 [dependencies]
-ofdsdk = { version = "0.2.3", features = ["parts"] }
+ofdsdk = { version = "0.3.0", features = ["parts"] }
 ```
 
-当前最低 Rust 版本为 `1.88`。
+当前最低 Rust 版本为 `1.89`。
 
 ## 快速开始
 
@@ -144,17 +144,11 @@ fn main() -> Result<(), ofdsdk::common::SdkError> {
 
 ## 当前状态
 
-`0.2.3` 已经可以用于：
+`0.3.0` 支持 `OFD-A`、CDATA 和 XML 数字字符引用。`MaxUnitID`、`Res.BaseLoc` 等字段缺失时使用兼容默认值。
 
-- OFD schema 结构映射
-- XML round-trip
-- 一批真实样例的 OFD 包读取验证
-- 需要保留未建模 XML 和 ZIP 内容的包级保存流程
-- 使用字母数字 `ImageObject.ID` 的真实页面内容
-- 省略 `Layer.ID` 的真实页面内容
-- 资源表声明了未随包携带的字体或媒体文件的真实文档
+启用 `parts` 后，ZIP 路径精确匹配未命中时忽略 ASCII 字母大小写。读取时跳过缺失的文档级资源表、字体和媒体文件及可选部件入口文件。必需文件缺失时报错。
 
-但它仍然更适合作为一个偏底层、偏工程化的 SDK。缺失的字体和媒体资源 blob 会被跳过；文档、页面、签名、附件及其 XML 索引等结构性 part 仍保持严格校验。
+升级说明见 [0.3.0 变更记录](CHANGELOG.md#030)。
 
 ## 开发
 

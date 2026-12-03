@@ -290,6 +290,77 @@ fn ofd_package_still_requires_structural_page_part() {
 }
 
 #[test]
+fn ofd_package_saves_a_case_mismatched_page_once() {
+  use ofdsdk::parts::ofd_package::OfdPackage;
+
+  let referenced_path = "Doc_0/Pages/Page_0/Content.xml";
+  let alternate_path = "Doc_0/PAGES/Page_0/Content.xml";
+  for has_exact_entry in [false, true] {
+    let mut entries = vec![
+      ("OFD.xml", MINIMAL_OFD_XML.as_bytes()),
+      ("Doc_0/Document.xml", MINIMAL_DOCUMENT_XML.as_bytes()),
+      (alternate_path, PAGE_SIMPLE_TEXT_XML.as_bytes()),
+    ];
+    if has_exact_entry {
+      entries.push((referenced_path, PAGE_SIMPLE_TEXT_XML.as_bytes()));
+    }
+
+    let package = OfdPackage::new(Cursor::new(package_bytes(&entries))).unwrap();
+    assert_eq!(package.documents[0].pages.len(), 1);
+
+    let mut saved = Cursor::new(Vec::new());
+    package.save(&mut saved).unwrap();
+    let archive = zip::ZipArchive::new(Cursor::new(saved.into_inner())).unwrap();
+    assert!(archive.index_for_name(referenced_path).is_some());
+    assert_eq!(
+      archive.index_for_name(alternate_path).is_some(),
+      has_exact_entry
+    );
+  }
+}
+
+#[test]
+fn ofd_package_only_ignores_missing_optional_entry_files() {
+  use ofdsdk::common::SdkError;
+  use ofdsdk::parts::ofd_package::OfdPackage;
+
+  let ofd = MINIMAL_OFD_XML.replace(
+    "</ofd:DocBody>",
+    "<ofd:Signatures>Signs/Signatures.xml</ofd:Signatures></ofd:DocBody>",
+  );
+  let document = MINIMAL_DOCUMENT_XML.replace(
+    "</ofd:Pages>",
+    "</ofd:Pages><ofd:Annotations>Annots/Annotations.xml</ofd:Annotations>",
+  );
+  let annotations = r#"<ofd:Annotations xmlns:ofd="http://www.ofdspec.org/2016"><ofd:Page PageID="1"><ofd:FileLoc>Missing.xml</ofd:FileLoc></ofd:Page></ofd:Annotations>"#;
+  let signatures = r#"<ofd:Signatures xmlns:ofd="http://www.ofdspec.org/2016"><ofd:Signature ID="s1" BaseLoc="Sign_0/Signature.xml"/></ofd:Signatures>"#;
+  let mut entries = vec![
+    ("OFD.xml", ofd.as_bytes()),
+    ("Doc_0/Document.xml", document.as_bytes()),
+    (
+      "Doc_0/Pages/Page_0/Content.xml",
+      PAGE_SIMPLE_TEXT_XML.as_bytes(),
+    ),
+  ];
+  let package = OfdPackage::new(Cursor::new(package_bytes(&entries))).unwrap();
+  assert!(package.documents[0].annotations.is_none());
+  assert!(package.documents[0].signatures.is_none());
+
+  for entry in [
+    ("Doc_0/ANNOTS/Annotations.xml", annotations.as_bytes()),
+    ("Signs/Signatures.xml", signatures.as_bytes()),
+  ] {
+    entries.push(entry);
+    let error = OfdPackage::new(Cursor::new(package_bytes(&entries))).unwrap_err();
+    assert!(matches!(
+      error,
+      SdkError::ZipError(zip::result::ZipError::FileNotFound)
+    ));
+    entries.pop();
+  }
+}
+
+#[test]
 fn ofd_package_from_hello_world_sample_file() {
   let package =
     ofdsdk::parts::ofd_package::OfdPackage::new_from_file(sample_path("helloworld.ofd")).unwrap();

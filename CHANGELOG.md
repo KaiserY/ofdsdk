@@ -1,5 +1,20 @@
 # Change Log
 
+## 0.3.0
+
+### 兼容性
+
+- 支持 `OFD-A`、CDATA 和合法的十进制及十六进制 XML 字符引用
+- 为缺失的 `MaxUnitID`、`Res.BaseLoc` 等字段提供兼容默认值
+- ZIP 路径优先精确匹配，未命中时忽略 ASCII 大小写。保存时避免重复写回通过回退读取的条目
+- 跳过缺失的 `PublicRes`、`DocumentRes` 和可选部件入口文件。必需文件缺失时报错
+
+### 升级
+
+- `CommonData.page_area` 和 `Provider.provider_name` 改为 `Option`
+- `OfdDocType` 新增 `_OfdA`，穷举匹配需补充分支
+- 最低 Rust 版本升至 `1.89`。`zip` 升至 `9.9.0`，`quick-xml` 使用 `0.41.0`，其余依赖同步更新
+
 ## 0.2.3
 
 ### 修复

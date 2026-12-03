@@ -14,7 +14,7 @@ Chinese version: [README_cn.md](README_cn.md)
 - Provide OFD package reading and saving when the `parts` feature is enabled.
 - Keep real-world compatibility differences in generated data, not scattered runtime special cases.
 
-Current version: `0.2.3`.
+Current version is `0.3.0`.
 
 ## Capabilities
 
@@ -37,17 +37,17 @@ If you only need XML schema types:
 
 ```toml
 [dependencies]
-ofdsdk = "0.2.3"
+ofdsdk = "0.3.0"
 ```
 
 If you also need to read `.ofd` archives:
 
 ```toml
 [dependencies]
-ofdsdk = { version = "0.2.3", features = ["parts"] }
+ofdsdk = { version = "0.3.0", features = ["parts"] }
 ```
 
-The current minimum supported Rust version is `1.88`.
+The current minimum supported Rust version is `1.89`.
 
 ## Quick Start
 
@@ -144,17 +144,11 @@ It describes:
 
 ## Current Status
 
-`0.2.3` is suitable for:
+`0.3.0` supports `OFD-A`, CDATA, and numeric XML character references. Compatibility rules provide defaults for missing fields such as `MaxUnitID` and `Res.BaseLoc`.
 
-- OFD schema mapping
-- XML round-trip testing
-- validation against a set of real sample packages
-- package save paths that should retain unmodeled XML and ZIP content
-- real-world page content that uses alphanumeric `ImageObject.ID` values
-- real-world page content where `Layer.ID` is omitted
-- real-world resource tables that declare font or media files not present in the package
+With `parts`, ZIP paths fall back to ASCII case-insensitive matching. Loading skips missing document-level resource tables, font and media files, and optional part entry files. Missing required files produce an error.
 
-It is still best treated as a low-level, engineering-focused SDK. Missing font and media resource blobs are skipped, while structural parts such as documents, pages, signatures, attachments, and their XML indexes remain strict.
+Upgrade notes are in the [0.3.0 changelog](CHANGELOG.md#030).
 
 ## Development
 

@@ -167,15 +167,34 @@ fn page_simple_text_round_trip() {
 
 #[test]
 fn page_text_object_id_defaults_and_numeric_entity_decodes() {
-  let xml = r#"<ofd:Page xmlns:ofd="http://www.ofdspec.org/2016"><ofd:Content><ofd:Layer><ofd:TextObject Boundary="0 0 10 10" Font="1" Size="3"><ofd:TextCode X="0" Y="3">&#x20;</ofd:TextCode></ofd:TextObject></ofd:Layer></ofd:Content></ofd:Page>"#;
+  let xml = r#"<ofd:Page xmlns:ofd="http://www.ofdspec.org/2016"><ofd:Content><ofd:Layer><ofd:TextObject Boundary="0 0 10 10" Font="1" Size="3"><ofd:TextCode X="0" Y="3">&#x20;&#65;&#x4E2D;</ofd:TextCode></ofd:TextObject></ofd:Layer></ofd:Content></ofd:Page>"#;
   let page = xml.parse::<ofdsdk::schemas::page::Page>().unwrap();
   let layer = &page.content.as_ref().unwrap().layer[0];
   match &layer.xml_children[0] {
     ofdsdk::schemas::page::LayerContentChoice::TextObject(text) => {
       assert_eq!(text.id, 0);
-      assert_eq!(text.text_code[0].xml_value, " ");
+      assert_eq!(text.text_code[0].xml_value, " A中");
     }
     other => panic!("unexpected first child: {other:?}"),
+  }
+}
+
+#[test]
+fn page_text_rejects_illegal_numeric_character_references() {
+  use ofdsdk::common::SdkError;
+  use ofdsdk::schemas::page::Page;
+
+  for reference in ["&#0;", "&#1;", "&#xFFFE;", "&#x+41;"] {
+    let xml = format!(
+      r#"<ofd:Page xmlns:ofd="http://www.ofdspec.org/2016"><ofd:Content><ofd:Layer><ofd:TextObject Boundary="0 0 10 10" Font="1" Size="3"><ofd:TextCode X="0" Y="3">{reference}</ofd:TextCode></ofd:TextObject></ofd:Layer></ofd:Content></ofd:Page>"#
+    );
+
+    for result in [xml.parse::<Page>(), Page::from_reader(xml.as_bytes())] {
+      assert!(
+        matches!(result, Err(SdkError::InvalidFieldValue { .. })),
+        "{reference} produced {result:?}"
+      );
+    }
   }
 }
 
